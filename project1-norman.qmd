@@ -1,0 +1,188 @@
+---
+title: "Project One"
+author: "Bailey Norman"
+format: docx
+editor: visual
+---
+
+## Load the Libraries
+
+```{r}
+
+library(gapminder)
+library(tidyverse)
+
+```
+
+## View Dataset
+
+```{r}
+
+data(gapminder)
+
+```
+
+## Create the Data Frames
+
+```{r}
+
+my_country <- gapminder %>% filter(country == "United Kingdom")
+comparison_country <- gapminder %>% filter(country == "United States")
+
+my_country
+comparison_country
+
+```
+
+------------------------------------------------------------------------
+
+## Section 1: Introduction
+
+The United Kingdom encompasses the island of Great Britain and is comprised of England, Wales, Scotland, and the northern portion of Ireland (Whitelock et al., 2026). The population has undergone significant demographic and health-related changes. The United Kingdom is significant from a public health viewpoint because the National Health Service, which was established in 1948 (Britanica Editors, 2025). Notably, the United Kingdom was the first Western country to offer at the point of use medical care to the whole population (Clement, 2023), which has had lasting effects on the health of the country as health services, such as immunizations, maternity and child welfare, and preventative and educational services, are free (Britanica Editors, 2025). Services such as this have earned the United Kingdom the nickname of the “Welfare State” and it has provided other career, pension, and social benefits to take care of the population (BBC Bitesize, n.d.). Given this unique public health structure, the United Kingdom is useful to explore trends in life expectancy and population growth. This project explores changes in life expectancy and population in the United Kingdom, with the United States being used as a reference group.
+
+------------------------------------------------------------------------
+
+## Section 2: Descriptive Exploration
+
+```{r}
+
+# descriptive statistics for United Kingdom
+
+mean_lifeExpUK <- mean(my_country$lifeExp)
+sd_lifeExpUK <- sd(my_country$lifeExp)
+n_yearsUK <- length(unique(my_country$year))
+
+# descriptive statistics for United States
+
+mean_lifeExpUS <- mean(comparison_country$lifeExp)
+sd_lifeExpUS <- sd(comparison_country$lifeExp)
+n_yearsUS <- length(unique(comparison_country$year))
+
+mean_lifeExpUK
+sd_lifeExpUK
+n_yearsUK
+
+mean_lifeExpUS
+sd_lifeExpUS
+n_yearsUS
+
+```
+
+In the United Kingdom, the mean life expectancy was `r round(mean_lifeExpUK, 2)` with a standard deviation of `r round(sd_lifeExpUK, 0)`. In the United States, the mean life expectancy was `r round(mean_lifeExpUS, 2)` with a standard deviation of `r round(sd_lifeExpUS, 0)`The data set has `r n_yearsUK` of available data.
+
+------------------------------------------------------------------------
+
+## Section 3: Visualizations
+
+### Creating a Dataset with United Kingdom and United States
+
+```{r}
+
+gapminder_two <- gapminder %>% filter(country == c("United States", "United Kingdom"))
+
+gapminder_two
+```
+
+### Life Expectancy over Time
+
+```{r}
+
+LifeExp_Graph <- ggplot(gapminder_two, aes(
+  x = year, 
+  y = lifeExp,
+  color = country
+  )) +
+  geom_line() +
+  geom_point() +
+  labs(
+    title = "Life Expectancy Over Time", 
+    x = "Year",
+    y = "Life Expectancy (years)",
+    color = "Country"
+  )
+
+LifeExp_Graph
+
+
+
+```
+
+#### Interpretation:
+
+The plot shows that life expectancy in the United Kingdom increased steadily from approximately 1957 to 2007 and generally tracked closely with life expectancy trends in the United States. There was a notable increase in the United Kingdom’s population from 1977 to 1982 with a steady incline after. The United Kingdom’s life expectancy remained above the United States’, although it appeared the United States’ life expectancy rose above the United Kingdom’s from 1977 to 1990.
+
+The overall upward trend in life expectancy reflects improvements to healthcare access, disease prevention, and living conditions following the establishment of the NHS and other social policies, such as the implementation of the Clean Air Act in 1956 and 1968 and replacing slums with tower blocks with modern facilities and green spaces, which addressed the social determinants of health, thereby improving the country’s health (BBC 5; (Raphael & Bryant, 2006). This upward trend in the data could also support environmental policy reform and affordable housing policy reform in the United States. Additionally, this data may support the implementation of access to universal healthcare in the United States, as the limited healthcare access may be a contributing factor to lower life expectancy (Choi et al., 2020). The temporary reversal may be partially explained by the “cigarette epidemic,” which impacted the United Kingdom population (Leon et al., 2019).
+
+One limitation of this interpretation is that the data are presented in uneven time intervals, which makes it difficult to determine if short-term changes represent true population-level changes.
+
+### Mutating the Dataset
+
+```{r}
+
+gapminder_two_mutated <- gapminder_two %>%
+  mutate(log_pop = log(pop))
+
+gapminder_two
+gapminder_two_mutated
+
+```
+
+### Population over Time
+
+```{r}
+
+Pop_Graph <- ggplot(gapminder_two_mutated,
+       aes(
+         x = year,
+         y = log_pop, color = country
+       )) + 
+  geom_line() +
+  geom_point() +
+  labs(
+    title = "Population over Time",
+    x = "Year", 
+    y = "Population (Log10 Scale)",
+    color = "Country"
+  )
+
+Pop_Graph
+
+```
+
+#### Interpretation:
+
+The United Kingdom experienced steady population growth from the 1950s to the 2000s. Compared to the United States, the United Kingdom population grew at a slower rate. The United Kingdom also consistently had a smaller population than the United States which is due to the smaller geographic area and historically smaller population. 1977 to 1987 appears to have the smallest increase in population size, whereas population growth in the United States decreased. The United Kingdom and the United States are both high-income countries, which may explain their steady population growth and relatively positive health outcomes (Lange & Vollmer, 2017; Smith, 1999). From a public health perspective, population growth serves as an indicator of a country's fertility, migration, and mortality, which can influence health system planning and resource allocation (Dowd et al., 2025). Visualizing population growth trends can provide a broader picture of the country’s success or failure in nurturing these factors. Additionally, a growing population can put increased pressure on a country’s healthcare system and diversify needs (McKee et al., 2021; Papanicolas et al., 2019). While this data provides an overview of population growth, there are no additional variables to assess potential confounding factors influencing population change.
+
+------------------------------------------------------------------------
+
+## Section 4: Data Quality and Limitations
+
+The data in `gapminder` spans the 1950s to the early 2000s. While this data is useful for examining historical trends across countries, it is outdated and could be improved by incorporating more recent data. Additionally, when I compared the United Kingdom and the United States, I noticed that the starting and ending years differed between the two countries. The data could not provide stratification by age, gender/sex, or other socioeconomic factors for each country. Also, you are unable to tell the representativeness of this sample to the general population, which makes generalizability difficult.
+
+------------------------------------------------------------------------
+
+## Section 5: Reflection
+
+One thing that surprised me about the data was how close life expectancy was between the United States and the United Kingdom, especially given the United Kingdom’s National Health Service. I learned more about the life expectancy and the population growth in the United Kingdom and how it is not much different from the United States. From this project, I would like to explore how the United Kingdom's National Health Service addresses health inequities compared to the United States' healthcare system.
+
+------------------------------------------------------------------------
+
+**References**
+
+BBC Bitesize. (n.d.). *Social inequality – What is the Welfare State?*. BBC. Retrieved February 11, 2026, from https://www.bbc.co.uk/bitesize/guides/zt9hvcw/revision/4
+
+Britannica Editors (2025, December 18). *National Health Service. Encyclopedia Britannica*. https://www.britannica.com/topic/National-Health-Service
+
+Choi, H., Steptoe, A., Heisler, M., Clarke, P., Schoeni, R. F., Jivraj, S., Cho, T. C., & Langa, K. M. (2020). Comparison of Health Outcomes Among High- and Low-Income Adults Aged 55 to 64 Years in the US vs England. *JAMA Intern Med, 180*(9), 1185-1193. https://doi.org/10.1001/jamainternmed.2020.2802 Clement, M. (2023). The founding of the NHS: 75 years on. https://history.blog.gov.uk/2023/07/13/the-founding-of-the-nhs-75-years-on/
+
+Dowd, J. B., Polizzi, A., & Tilstra, A. M. (2025). Progress Stalled? The Uncertain Future of Mortality in High-Income Countries \[Article\]. *Population and Development Review*, 51(1), 257-293. https://doi.org/10.1111/padr.12687
+
+Lange, S., & Vollmer, S. (2017). The effect of economic development on population health: a review of the empirical evidence. *Br Med Bull*, 121(1), 47-60. https://doi.org/10.1093/bmb/ldw052
+
+Leon, D. A., Jdanov, D. A., & Shkolnikov, V. M. (2019). Trends in life expectancy and age-specific mortality in England and Wales, 1970-2016, in comparison with a set of 22 high-income countries: an analysis of vital statistics data. *Lancet Public Health*, 4(11), e575-e582. https://doi.org/10.1016/s2468-2667(19)30177-x
+
+McKee, M., Dunnell, K., Anderson, M., Brayne, C., Charlesworth, A., Johnston-Webber, C., Knapp, M., McGuire, A., Newton, J. N., Taylor, D., & Watt, R. G. (2021). The changing health needs of the UK population. *The Lancet*, 397(10288), 1979-1991. https://doi.org/10.1016/S0140-6736(21)00229-4
+
+Papanicolas, I., Mossialos, E., Gundersen, A., Woskie, L., & Jha, A. K. (2019). Performance of UK National Health Service compared with other high income countries: Observational study \[Article\]. *The BMJ*, 367, Article l6326. https://doi.org/10.1136/bmj.l6326 Raphael, D., & Bryant, T. (2006). The state's role in promoting population health: Public health concerns in Canada, USA, UK, and Sweden. *Health Policy*, 78(1), 39-55. https://doi.org/https://doi.org/10.1016/j.healthpol.2005.09.002
+
+Smith, J. P. (1999). Healthy bodies and thick wallets: the dual relation between health and economic status. J Econ Perspect, 13(2), 144-166. Whitelock, D., Frere, S.S., Kishlansky, M.A., Joyce, P., Prestwich, M.C., Smith, L.B., Ravenhill, W., Gilbert, B.B., Atkins, R.C., Barr, N.A., Colley, L.J., Kellner, P., Morrill, J.S., Josephson, P.R., Briggs, A., Chaney, W.A., Hastings, M., Spencer, U.M. (2026, February 11). *United Kingdom. Encyclopedia Britannica*. https://www.britannica.com/place/United-Kingdom
